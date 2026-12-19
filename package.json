@@ -1,10 +1,10 @@
 {
   "name": "@fusebase/video-agent",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "homepage": "https://trusttower.dev-fusebase.site/video-agent",
+  "homepage": "https://github.com/fusebase-dev/video-agent#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fusebase-dev/video-agent.git"

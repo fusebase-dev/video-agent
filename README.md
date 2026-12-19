@@ -2,8 +2,6 @@
 
 Generate narrated instructional videos from real product recordings. One ESM library and CLI runs locally or as an isolated worker. It emits H.264/AAC MP4, a JPEG poster, native WebVTT captions, SRT, measured chapters and a product-independent manifest.
 
-Website: [trusttower.dev-fusebase.site/video-agent](https://trusttower.dev-fusebase.site/video-agent) — install, a first guide, animation and 3D, catalogs and the agent skill.
-
 The initial implementation extracts the proven Studio renderer and Azure speech helper. It does not replace Studio's working generator or deploy changes to any product. A read-only browser adapter demonstrates capture; the Studio pilot contains the AI scenario and an importer for existing verified clips. Product-specific automated sharing actions remain in the product workflow.
 
 ## Release archives

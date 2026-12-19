@@ -2,8 +2,6 @@
 
 A Node.js library and CLI for narrated product walkthroughs: real UI recordings, ElevenLabs narration (Azure Marin optional), optional native captions, chapter timings, media verification and explicit S3 publication.
 
-Website: [trusttower.dev-fusebase.site/video-agent](https://trusttower.dev-fusebase.site/video-agent) — install, a first guide, animation and 3D, catalogs and the agent skill.
-
 Formerly `@fusebase/video-guides`. The `video-guides` command still works as an alias.
 
 ## Install
@@ -146,4 +144,4 @@ token. Preview with `--dry-run` before an authorized write; no sharing is enable
 
 Start with the subject your customer cares about. Show the same vehicle or property on the website, record one complete action, then hold on the confirmation. Label prototypes clearly. Supply prepared clips as plan scenes and use `--preset landscape` for a 16:9 export.
 
-Check `npx video-agent --help` for `motion` before using the optional local 3D workflow. Every version accepts rendered clips. From 1.1.0 the motion command can also render a laptop entrance from a 16:9 PNG with Blender. See the [product page](https://trusttower.dev-fusebase.site/video-agent) for examples.
+Check `npx video-agent --help` for `motion` before using the optional local 3D workflow. Every version accepts rendered clips. From 1.1.0 the motion command can also render a laptop entrance from a 16:9 PNG with Blender.

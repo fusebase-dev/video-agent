@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-19
+
+The package homepage is now the GitHub repository. No code changes in the CLI.
+
 ## 1.1.1 — 2026-12-19
 
 Updates `ws` to 8.23.4, which is outside the range of the memory exhaustion advisory [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The package uses it for Azure Realtime narration. No other changes.
