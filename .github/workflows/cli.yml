@@ -1,0 +1,140 @@
+# CLI on Windows, macOS and Linux (public GitHub repository, mirrored from GitLab).
+# Every push and pull request: unit and media tests, the installed package and desktop capture
+# on the three systems, and one release archive per system, unpacked and run. A v<version> tag
+# (mirrored from GitLab, where only protected tags are created) attaches the archives to the
+# GitHub release.
+# npm publication is not done here: GitLab CI publishes @fusebase/video-agent from a protected
+# stable tag (publish:npm:public in .gitlab-ci.yml, docs/RELEASING.md).
+name: CLI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core xvfb x11-utils
+      - name: Install FFmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          # Homebrew's ffmpeg formula no longer includes drawtext. ffmpeg-full is keg-only.
+          brew install ffmpeg-full
+          bin="$(brew --prefix ffmpeg-full)/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          echo "VG_FFMPEG=$bin/ffmpeg" >> "$GITHUB_ENV"
+          echo "VG_FFPROBE=$bin/ffprobe" >> "$GITHUB_ENV"
+          "$bin/ffmpeg" -hide_banner -filters | grep -q drawtext
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: npm ci --ignore-scripts
+      - name: Check prerequisites
+        run: node bin/video-agent.mjs doctor
+      - run: npm test
+      - run: npm run test:media
+      - name: Install the packed CLI and run it
+        shell: bash
+        run: |
+          npm run build:packages
+          npm pack ./dist/npm/public --pack-destination dist
+          npm install --global ./dist/fusebase-video-agent-*.tgz
+          video-agent --help
+          video-agent doctor
+      - name: Desktop capture (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/smoke-desktop-capture.mjs desktop 3
+      - name: Desktop capture (Linux, virtual X11 display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --server-num=99 --server-args="-screen 0 1280x720x24" node scripts/smoke-desktop-capture.mjs :99 3
+
+  # Built and run on every push so a release tag meets no new failure; published only from tags.
+  archive:
+    name: archive (${{ matrix.os }})
+    needs: test
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run build:packages
+      - run: node scripts/build-release-archives.mjs ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag={0}', github.ref_name) || '' }}
+      - name: Unpack the archive and run the CLI from it (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $file = Get-Item dist/release/video-agent-*.zip
+          Expand-Archive $file -DestinationPath dist/unpacked
+          $folder = (Get-ChildItem dist/unpacked)[0].FullName
+          & "$folder\video-agent.cmd" --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Unpack the archive and run the CLI from it
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist/unpacked
+          tar -xzf dist/release/video-agent-*.tar.gz -C dist/unpacked
+          "dist/unpacked/$(ls dist/unpacked)/bin/video-agent" --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.os }}
+          path: dist/release/video-agent-*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: archive-*
+          path: dist/release
+          merge-multiple: true
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls dist/release
+          test "$(ls dist/release | wc -l)" -eq 3
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/release/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/release/* --verify-tag --title "$TAG" --generate-notes $prerelease --repo "$GITHUB_REPOSITORY"
+          fi

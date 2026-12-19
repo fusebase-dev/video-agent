@@ -1,0 +1,8 @@
+package-lock.json
+output/
+node_modules/
+dist/
+.npm/
+authoring/apps/extension/chat-assets/
+# Helm templates contain Go template directives rather than plain YAML.
+deploy/helm/templates/

@@ -1,0 +1,6 @@
+{
+  "id": "elevenlabs-v4",
+  "provider": "elevenlabs",
+  "model": "eleven_v4",
+  "language": "en"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "@fusebase/video-agent",
+  "version": "1.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "homepage": "https://trusttower.dev-fusebase.site/video-agent",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fusebase-dev/video-agent.git"
+  },
+  "bugs": "https://github.com/fusebase-dev/video-agent/issues",
+  "description": "FuseBase Video Agent: narrated product walkthrough videos from real recordings. Library, CLI and agent skill.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "video-agent": "bin/video-agent.mjs",
+    "video-guides": "bin/video-agent.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./speech": "./src/speech.mjs",
+    "./publish": "./src/publish.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:media": "node --test tests/media.integration.mjs tests/social-media.integration.mjs",
+    "test:record": "node --test tests/record.integration.mjs",
+    "test:extension": "node --test authoring/tests/model.test.mjs",
+    "test:extension:browser": "node --test authoring/tests/extension.integration.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:publish": "node --test tests/publish.integration.mjs",
+    "build:packages": "node scripts/build-packages.mjs",
+    "package:publish:internal": "node scripts/publish-package.mjs internal",
+    "package:publish:public": "node scripts/publish-package.mjs public",
+    "package:publish": "node scripts/publish-package.mjs all",
+    "package:publish:dry-run": "node scripts/publish-package.mjs all --dry-run",
+    "scenarios:sync": "node scripts/sync-local-scenarios.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1156.0",
+    "@aws-sdk/credential-provider-node": "3.972.88",
+    "ajv": "8.20.0",
+    "ws": "8.21.3"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "prettier": "3.6.2"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schemas",
+    "profiles/elevenlabs-v4.json",
+    "profiles/marin-lively.json"
+  ]
+}

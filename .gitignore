@@ -1,0 +1,27 @@
+node_modules/
+output/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*storage-state*.json
+.auth/
+dist/
+.npm/
+authoring/apps/extension/chat-assets/
+
+/local/
+# lead
+.lead/current
+.lead/enabled
+.lead/mode
+.lead/merge.json
+.lead/watch.json
+.lead/logs/
+.lead/activity/
+.lead/runs/
+.lead/scores/
+.lead/update/
+.lead/builder-*.json
+.claude/worktrees/

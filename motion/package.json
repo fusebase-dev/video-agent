@@ -1,0 +1,20 @@
+{
+  "name": "@fusebase/video-agent-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:media": "node --test tests/render.integration.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.539",
+    "@remotion/renderer": "4.0.539",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.539"
+  },
+  "overrides": {
+    "zod": "4.6.6"
+  }
+}

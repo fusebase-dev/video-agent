@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in the CLI, the library or a rendered guide does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please remove API keys, private URLs, storage state and private recordings from everything you paste.
+        For a security problem, use **Report a vulnerability** on the Security tab instead of an issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran and a minimal scene plan or input that shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full output of the failing command.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The package version (`npm ls @fusebase/video-agent`), or the commit you run from.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Environment
+      description: Your operating system and the output of `npx video-agent doctor`.
+      render: text
+    validations:
+      required: true
