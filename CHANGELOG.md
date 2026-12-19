@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-19
+
+Updates `ws` to 8.23.4, which is outside the range of the memory exhaustion advisory [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The package uses it for Azure Realtime narration. No other changes.
+
 ## 1.1.0 — 2026-12-19
 
 The product is now FuseBase Video Agent. The npm package is `@fusebase/video-agent` (before: `@fusebase/video-guides`), the command is `video-agent` and the public source is `fusebase-dev/video-agent`. The `video-guides` command still works as an alias. `skill install` writes to `.agents/skills/video-agent/` and `.cursor/skills/video-agent/`; remove the old `video-guides` skill folders by hand. Service addresses, `VIDEO_GUIDES_*` variables, the saved connection file and the `Video Guides` folder in FuseBase workspaces keep their names.
